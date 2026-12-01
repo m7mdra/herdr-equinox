@@ -1,6 +1,7 @@
 #!/bin/sh
 # Copies Equinox into the Herdr app's home and shows it. Re-run after `git pull` to update.
-# Sets Fira Code as the terminal and panel font where settings.json names none; --no-font skips that.
+# Where settings.json doesn't say, sets Fira Code as the terminal and panel font and turns its
+# ligatures on; --no-font skips that.
 set -eu
 
 set_font=1
@@ -34,15 +35,16 @@ settings = {}
 if os.path.exists(path):
     with open(path) as f:
         settings = json.load(f)
-added = [key for key in ("font", "ui_font") if key not in settings]
+defaults = {"font": "Fira Code", "ui_font": "Fira Code", "font_ligatures": True}
+added = [key for key in defaults if key not in settings]
 for key in added:
-    settings[key] = "Fira Code"
+    settings[key] = defaults[key]
 if added:
     with open(path, "w") as f:
         f.write(json.dumps(settings, indent=2) + "\n")
-    print("Set Fira Code as the default font (" + ", ".join(added) + " in settings.json)")
+    print("Set Equinox's font defaults in settings.json: " + ", ".join(added))
 else:
-    print("Kept your fonts from settings.json")
+    print("Kept your font settings from settings.json")
 EOF
   else
     echo "To use Fira Code, pick it in Settings > Look (it ships with Equinox)."
