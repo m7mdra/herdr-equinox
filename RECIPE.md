@@ -25,21 +25,35 @@ Colours:
 | Terminal background | `#131619` | `#ffffff` |
 | Card border (`border`) | `#25282c` | `#dcdfe3` |
 | Focused card border (`input`) | `#33363b` | `#c6cbd1` |
-| Tab tray | `#1d1f22` | `#e2e5e9` |
-| Shown tab | `#34373c` | `#ffffff` |
-| Shown tab edge | `#4a4d53` | `#cfd3d9` |
-| Pill and button background | `#252628` | `#ffffff` |
+| Tab tray | `#1e2124` | `#e2e4e7` |
+| Shown tab | `#35383b` | `#ffffff` |
+| Shown tab edge | `#4a4d50` | `#cfd1d4` |
+| Pill and button background | `#25282b` | `#ffffff` |
 | Text | `#e8e9eb` | `#1b1d21` |
-| Unselected tab name | `#c4c6ca` | `#3f434a` |
+| Unselected tab name | `#c4c5c7` | `#3f4144` |
 | Dim text (folders) | `#8b8f95` | `#62676f` |
 | Accent | `#3b82f6` | `#2563eb` |
 | Selection | `#264f78` | `#cfe0fc` |
 
 The dark theme's terminal colours are Herdr's graphite palette; the light theme's are paper's.
 
+The bar and the pane headers take their colours from whichever theme is shown, so another theme picked in Settings (ink, moss, paper, ...) recolours them too. Each is a mix of the theme's `canvas` toward its `foreground`:
+
+| Bar part | Dark theme | Light theme |
+|---|---|---|
+| Tray | 5% | 5% |
+| Shown tab | 16% | `surface` |
+| Shown tab edge | 26% | 14% |
+| Button hover | 17% | 9% |
+| Pill and button background | 8.5% | `surface` |
+| Unselected tab name | `foreground` 17% toward `canvas` | same |
+
+A theme counts as dark when its `canvas` luminance is under half. In the pane headers, the title is `foreground` (`muted` when the pane isn't focused), the folder is `dim`, and the buttons are `dim` mixed toward `surface` (40% dark, 28% light).
+
 ## How it behaves
 
 - **Appearance:** Settings → Appearance set to System follows macOS light or dark mode; set to Light or Dark, it stays there. The theme files, the bar and the pane headers all switch together.
+- **Themes:** picking another dark or light theme for Equinox in Settings recolours the cards, terminals, bar and headers together.
 - **Agent status:** when a tab's lead pane is working, blocked or done, a dot appears on the top-right corner of its program tile, 11px, in that status's theme colour, ringed in the tray colour. No dot when idle.
 - **Lead pane:** a tab speaks for its focused pane, else its agent pane, else its first pane.
 - **Clicks:** the space pill opens the space picker (a 640px popup, 80% of the window's height). A tab selects it, and a right-click on it opens the tab menu. ⌘ opens the command palette, + makes a new tab in this space. A click on a pane header focuses that pane, and its buttons split, zoom or close it.
@@ -53,16 +67,16 @@ The dark theme's terminal colours are Herdr's graphite palette; the light theme'
   - `tabs`: 38px, `window_drag`, content `{ "mod": "equinox-bar" }`.
   - `main`: `{ "tab": "active" }`, with `pane` set to header `{ "mod": "equinox-pane" }` at 38px, background `surface`, border 1px `border`, focus 1px `input`, radius 12, gap 8, `lone: true`.
 - `themes/equinox-dark.json` and `themes/equinox-light.json`: the terminal colours (background, foreground, selection, cursor and 16 ANSI colours) plus `colors` for every panel colour, all as `#rrggbb`.
-- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()` (status colours), `settings().dark`, `home()` and `window()`. It calls `tab.select`, `tab.new`, `app.palette` and the `window.*` commands, and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
-- `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()`, `home()` and `settings().dark`, calls `pane.focus`, `pane.split`, `pane.zoom` and `pane.close`, and uses the shipped `mods/pane/*.svg` icons.
-- Both mods choose between a `DARK` and a `LIGHT` table of colours on each render, using `settings().dark`.
+- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()`, `home()` and `window()`. It calls `tab.select`, `tab.new`, `app.palette` and the `window.*` commands, and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
+- `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()`, `home()` and `theme()`, calls `pane.focus`, `pane.split`, `pane.zoom` and `pane.close`, and uses the shipped `mods/pane/*.svg` icons.
+- Both mods build their colours from `theme()` on each render, with a small `mix(a, b, k)` over `#rrggbb` values.
 - Neither mod runs programs, reaches the network or reads files.
 
 ## Watch out
 
 - A layout's `colors` apply in both appearances, so a fixed hex value there pins the layout to one look. That is why Herdr's Terminals stays dark. Keep per-appearance colours in the theme files, and use colour names (`surface`, `border`, `input`, `canvas`) in the layout.
 - Theme files take `#rrggbb` only. Leave the alpha colours (`hover`, `selected`) out and let Herdr derive them.
-- The bar and header colours are their own (`DARK`/`LIGHT` in each `main.js`), not theme colours, so picking another theme in Settings changes the cards and terminals but not the bar.
+- Decide light or dark from the theme's own colours (`canvas`, `surface`), not `settings().dark`: a picked theme is what's drawn. `mix` reads only the first six hex digits, so pass it opaque colours (`canvas`, `foreground`, `surface`, `dim`), never `border` or `hover`.
 - A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Fira Code is the default through `settings.json` instead, which `install.sh` fills only where no font is set (`--no-font` skips it).
 - The bundled fonts load from `mods/equinox-bar/fonts/`. Moving them breaks Fira Code on machines that don't have it installed.
 - On Linux and Windows the bar draws the window buttons itself; on macOS they come from the system, at `traffic_lights`.
@@ -73,6 +87,7 @@ The dark theme's terminal colours are Herdr's graphite palette; the light theme'
 - With Appearance set to Dark, the bar, cards and pane headers match Herdr's Terminals layout.
 - With Appearance set to Light, the window background is `#eceef1`, cards and terminals are white, and the shown tab is a white pill in a `#e2e5e9` tray.
 - Switching System, Light and Dark in Settings recolours the bar, the headers and the terminals together, with no restart.
+- Picking ink for Equinox's dark theme gives a blue-grey tray (`#191e26`) and matching tabs; picking paper for its light theme gives a `#efefee` tray.
 - Fira Code shows in Settings' font list even on a machine without it installed.
 - Picking another font or size in Settings changes it in Equinox.
 - A working agent shows a `working`-coloured dot on its tab tile; when it goes idle, the dot goes away.
