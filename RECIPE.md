@@ -10,7 +10,7 @@ Top to bottom, inside a 6px window padding with 8px gaps:
 
 1. **Title bar, 38px, draggable.** On macOS it starts 72px in, leaving room for the window buttons at (16, 18). From left to right:
    - A space picker pill, 30px tall: the space's avatar and its name (at most 160px, then truncated), in 13px text. The avatar is the one the spaces sidebar in Herdr's main layout draws: an 18px square with 5px corners in the space's colour, holding the name's leading emoji or its first letter in bold white.
-   - A tray, 36px tall with 16px corners, holding one tab per tab of the space. Each tab is up to 260px wide with 13px corners. It shows a 26px program tile with 7px corners, the tab name, and the lead pane's folder (`~` for home) in dim text.
+   - A tray, 36px tall with 16px corners, holding one tab per tab of the space. Each tab is up to 260px wide with 13px corners. As more tabs open they shrink to 140px; past that the tray scrolls sideways and keeps the shown tab in view. It shows a 26px program tile with 7px corners, the tab name, and the lead pane's folder (`~` for home) in dim text.
    - A gap that fills the rest of the bar.
    - A command-palette button and a new-tab button, 17px icons.
    - On Linux and Windows only, round minimize, maximize/restore and close buttons, 24px.
@@ -61,6 +61,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - **Clicks:** the space pill opens the space picker (a 640px popup, 80% of the window's height). A tab selects it, and a right-click on it opens the tab menu. ⌘ opens the command palette, + makes a new tab in this space. A click on a pane header focuses that pane, and its buttons split, zoom or close it.
 - **Hovers:** an unselected tab gets a faint fill (`#ffffff07` dark, `#0000000a` light). Header buttons and bar icons brighten.
 - **Focus:** clicking a pane lifts its veil and veils the one you left. A zoomed tab, or a dialog taking the keyboard, isn't veiled, and clicks go through the veil.
+- **Wheel:** scrolling up or down over the tray shows the previous or next tab: one per wheel notch, or for a touchpad one after about 20px of swipe, then one per 60px, at most one every 100ms. A sideways swipe scrolls the tray.
 - **Dragging:** dragging the title bar moves the window and a double-click maximizes it. Panes move by the app's own grip.
 - **Fonts:** the layout sets no font or size, so Settings' terminal font, panel font and size apply here as in any layout. The installer makes Fira Code the default where `settings.json` names no font.
 
@@ -70,7 +71,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
   - `tabs`: 38px, `window_drag`, content `{ "mod": "equinox-bar" }`.
   - `main`: `{ "tab": "active" }`, with `pane` set to header `{ "mod": "equinox-pane" }` at 38px, background `surface`, border 1px `border`, focus 1px `input`, radius 12, gap 8, `veil: 0.3`, `lone: true`.
 - `themes/equinox-dark.json` and `themes/equinox-light.json`: the terminal colours (background, foreground, selection, cursor and 16 ANSI colours) plus `colors` for every panel colour, all as `#rrggbb`.
-- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()`, `home()`, `window()` and `shared("space.colors")` (space id to `ansi1`..`ansi6` or `#rrggbb`). It calls `tab.select`, `tab.new`, `app.palette` and the `window.*` commands, and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
+- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()`, `home()`, `window()` and `shared("space.colors")` (space id to `ansi1`..`ansi6` or `#rrggbb`). It calls `tab.select`, `tab.new`, `tab.prev`, `tab.next`, `app.palette` and the `window.*` commands, keeps the tray in a `ScrollHandle` (`overflow_x_scroll`, `track_scroll`, `scroll_to_item` when the shown tab changes or a tab before it resizes), and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
 - `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()` (title, cwd, `branch`, `status`, `scroll.from_bottom`), `home()` and `theme()`, calls `pane.focus`, `pane.split`, `pane.zoom`, `pane.close` and `terminal.scroll {terminal, to: "bottom"}`, and uses the shipped `mods/pane/*.svg` icons and `mods/workspace-chrome/` `git-branch`, `spinner` and `chevron-down` icons.
 - Both mods build their colours from `theme()` on each render, with a small `mix(a, b, k)` over `#rrggbb` values.
 - Neither mod runs programs, reaches the network or reads files.
@@ -82,6 +83,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - Decide light or dark from the theme's own colours (`canvas`, `surface`), not `settings().dark`: a picked theme is what's drawn. `mix` reads only the first six hex digits, so pass it opaque colours (`canvas`, `foreground`, `surface`, `dim`), never `border` or `hover`.
 - A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Fira Code is the default through `settings.json` instead, which `install.sh` fills only where no font is set (`--no-font` skips it).
 - The avatar's colour table (`ansi6` `#22a99a`, `ansi3` `#e3814f`, `ansi4` `#5b8def`, `ansi5` `#8b7cf6`, `ansi2` `#3fae6a`, `ansi1` `#d9649a`) and its emoji rule are copied from Herdr's `spaces` mod. If Herdr changes them there, copy them again.
+- Tabs need `flex_shrink(1)` with `min_w(140)` inside the scrolling tray: without the minimum they shrink to nothing and never overflow.
 - Herdr refreshes a header only when its terminal moves between the live screen, history and the alternate screen, not on every scrolled line, so the **Bottom** button shows no line count: it would go stale.
 - The bundled fonts load from `mods/equinox-bar/fonts/`. Moving them breaks Fira Code on machines that don't have it installed.
 - On Linux and Windows the bar draws the window buttons itself; on macOS they come from the system, at `traffic_lights`.
@@ -96,6 +98,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - Fira Code shows in Settings' font list even on a machine without it installed.
 - Picking another font or size in Settings changes it in Equinox.
 - A working agent shows a `working`-coloured dot on its tab tile and a spinner in its pane header; when it goes idle, both go away.
+- With 12 tabs open the tray scrolls; selecting the last tab brings it into view, and scrolling the wheel over the tray steps through tabs.
 - The space pill's avatar has the same colour and letter as that space's row in the main layout's sidebar.
 - A pane in a git repo shows its branch in the header; outside one, no chip.
 - With two panes side by side, the one without focus is visibly faded and clicking it swaps which one is faded.

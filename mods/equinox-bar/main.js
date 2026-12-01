@@ -2,7 +2,7 @@
 // Its colours come from the shown theme, light or dark.
 
 import { View, div, svg, image } from "gpui-kit";
-import { h_flex } from "gpui-base";
+import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, run, theme, home, shared, openOverlay, window as win } from "herdr";
 
 // A space's mark as the spaces sidebar draws it: its colour (shared "space.colors", default ansi6)
@@ -132,6 +132,30 @@ function iconButton(id, icon, onClick) {
 }
 
 export default class TerminalsBar extends View {
+  init() {
+    this.scroll = ScrollHandle.new();
+    this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
+  }
+
+  // As Herdr's own tab bar: one tab per wheel notch; a touchpad swipe switches one tab after
+  // about 20 px, then one per 60 px, at most one every 100 ms so each shows.
+  wheel(e) {
+    if (e.delta_lines) {
+      if (e.delta_lines.y) run(e.delta_lines.y > 0 ? "tab.prev" : "tab.next");
+      return;
+    }
+    const s = this.swipe, now = Date.now();
+    if (e.touch_phase === "started" || now - s.at > 250 || e.delta.y * s.acc < 0) Object.assign(s, { acc: 0, steps: 0 });
+    s.at = now;
+    s.acc += e.delta.y;
+    const need = s.steps ? 60 : 20;
+    if (Math.abs(s.acc) < need || now - s.last < 100) return;
+    s.acc -= Math.sign(s.acc) * need;
+    s.steps++;
+    s.last = now;
+    run(e.delta.y > 0 ? "tab.prev" : "tab.next");
+  }
+
   render() {
     const t = theme();
     C = palette(t);
@@ -139,16 +163,32 @@ export default class TerminalsBar extends View {
     if (!space) return div();
     const all = panes();
     const w = win() ?? {};
+    // Tabs shrink to 140 px, then the tray scrolls; keep the shown tab in view.
+    const active = space.tabs.findIndex((c) => c.active);
+    const selected = space.tabs[active]?.id;
+    if (selected !== this.selected || active !== this.selectedIndex) {
+      this.selected = selected;
+      this.selectedIndex = active;
+      if (active >= 0) this.scroll.scroll_to_item(active);
+    }
+    const reveal = (_size, cx) => {
+      if (active >= 0) {
+        this.scroll.scroll_to_item(active);
+        cx.notify();
+      }
+    };
 
-    const tab = (c) => {
+    const tab = (c, i) => {
       const p = lead(all, c.id);
       const where = folder(p?.cwd);
       return own(h_flex())
         .id(`tm-${c.id}`)
         .flex_shrink(1)
         .w(260)
-        .min_w(0)
+        .min_w(140)
         .h_full()
+        // A rename or status dot on this or an earlier tab can push the shown one out.
+        .when(i <= active, (el) => el.on_size_change(reveal))
         .pl(5)
         .pr(12)
         .gap(9)
@@ -213,6 +253,7 @@ export default class TerminalsBar extends View {
       )
       .child(
         h_flex()
+          .id("tm-tabs")
           .flex_shrink(1)
           .min_w(0)
           .h(36)
@@ -220,6 +261,10 @@ export default class TerminalsBar extends View {
           .gap(3)
           .rounded(16)
           .bg(C.tray)
+          .overflow_x_scroll()
+          .track_scroll(this.scroll)
+          .on_scroll_wheel((e) => this.wheel(e))
+          .on_size_change(reveal)
           .children(space.tabs.map(tab)),
       )
       .child(div().flex_1())
