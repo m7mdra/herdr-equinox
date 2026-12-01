@@ -1,6 +1,6 @@
 # Equinox
 
-Herdr's Terminals look, in light and in dark. Tabs sit in the title bar, each pane is a rounded card with its own header, and the whole window follows the appearance: the system's, or the one set in Settings. Dark mode keeps the original Terminals colours. Light mode is a matching white-card version. Terminal and panel text is Fira Code, bundled with the layout.
+Herdr's Terminals look, in light and in dark. Tabs sit in the title bar, each pane is a rounded card with its own header, and the whole window follows the appearance: the system's, or the one set in Settings. Dark mode keeps the original Terminals colours. Light mode is a matching white-card version. Fira Code comes with it and is the default font, and Settings' font picker still works.
 
 ![Equinox](preview.png)
 
@@ -45,15 +45,15 @@ The dark theme's terminal colours are Herdr's graphite palette; the light theme'
 - **Clicks:** the space pill opens the space picker (a 640px popup, 80% of the window's height). A tab selects it, and a right-click on it opens the tab menu. ⌘ opens the command palette, + makes a new tab in this space. A click on a pane header focuses that pane, and its buttons split, zoom or close it.
 - **Hovers:** an unselected tab gets a faint fill (`#ffffff07` dark, `#0000000a` light). Header buttons and bar icons brighten.
 - **Dragging:** dragging the title bar moves the window and a double-click maximizes it. Panes move by the app's own grip.
-- **Font size:** not set by the layout, so the terminal font size in Settings applies.
+- **Fonts:** the layout sets no font or size, so Settings' terminal font, panel font and size apply here as in any layout. The installer makes Fira Code the default where `settings.json` names no font.
 
 ## Built from
 
-- `layouts/equinox.json`: a root `column` with no title bar (`"titlebar": "none"`), `"theme": { "light": "equinox-light", "dark": "equinox-dark" }`, `"font"` and `"ui_font"` set to `"Fira Code"`, `"background": "canvas"`, `padding [6, 6]`, `gap 8`, and the preview at `layouts/equinox.svg`. It has two blocks:
+- `layouts/equinox.json`: a root `column` with no title bar (`"titlebar": "none"`), `"theme": { "light": "equinox-light", "dark": "equinox-dark" }`, no `font`, `ui_font` or `font_size`, `"background": "canvas"`, `padding [6, 6]`, `gap 8`, and the preview at `layouts/equinox.svg`. It has two blocks:
   - `tabs`: 38px, `window_drag`, content `{ "mod": "equinox-bar" }`.
   - `main`: `{ "tab": "active" }`, with `pane` set to header `{ "mod": "equinox-pane" }` at 38px, background `surface`, border 1px `border`, focus 1px `input`, radius 12, gap 8, `lone: true`.
 - `themes/equinox-dark.json` and `themes/equinox-light.json`: the terminal colours (background, foreground, selection, cursor and 16 ANSI colours) plus `colors` for every panel colour, all as `#rrggbb`.
-- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()` (status colours), `settings().dark`, `home()` and `window()`. It calls `tab.select`, `tab.new`, `app.palette` and the `window.*` commands, and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence.
+- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()` (status colours), `settings().dark`, `home()` and `window()`. It calls `tab.select`, `tab.new`, `app.palette` and the `window.*` commands, and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
 - `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()`, `home()` and `settings().dark`, calls `pane.focus`, `pane.split`, `pane.zoom` and `pane.close`, and uses the shipped `mods/pane/*.svg` icons.
 - Both mods choose between a `DARK` and a `LIGHT` table of colours on each render, using `settings().dark`.
 - Neither mod runs programs, reaches the network or reads files.
@@ -63,7 +63,7 @@ The dark theme's terminal colours are Herdr's graphite palette; the light theme'
 - A layout's `colors` apply in both appearances, so a fixed hex value there pins the layout to one look. That is why Herdr's Terminals stays dark. Keep per-appearance colours in the theme files, and use colour names (`surface`, `border`, `input`, `canvas`) in the layout.
 - Theme files take `#rrggbb` only. Leave the alpha colours (`hover`, `selected`) out and let Herdr derive them.
 - The bar and header colours are their own (`DARK`/`LIGHT` in each `main.js`), not theme colours, so picking another theme in Settings changes the cards and terminals but not the bar.
-- Setting `font_size` on the layout locks Settings' size stepper, so the layout leaves it out. Setting `font` does the same for the font picker; Equinox sets it on purpose so Fira Code travels with it.
+- A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Fira Code is the default through `settings.json` instead, which `install.sh` fills only where no font is set (`--no-font` skips it).
 - The bundled fonts load from `mods/equinox-bar/fonts/`. Moving them breaks Fira Code on machines that don't have it installed.
 - On Linux and Windows the bar draws the window buttons itself; on macOS they come from the system, at `traffic_lights`.
 
@@ -73,6 +73,6 @@ The dark theme's terminal colours are Herdr's graphite palette; the light theme'
 - With Appearance set to Dark, the bar, cards and pane headers match Herdr's Terminals layout.
 - With Appearance set to Light, the window background is `#eceef1`, cards and terminals are white, and the shown tab is a white pill in a `#e2e5e9` tray.
 - Switching System, Light and Dark in Settings recolours the bar, the headers and the terminals together, with no restart.
-- Terminal text is Fira Code, even on a machine without it installed.
-- Changing the terminal font size in Settings changes it in Equinox.
+- Fira Code shows in Settings' font list even on a machine without it installed.
+- Picking another font or size in Settings changes it in Equinox.
 - A working agent shows a `working`-coloured dot on its tab tile; when it goes idle, the dot goes away.

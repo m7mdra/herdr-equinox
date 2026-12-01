@@ -6,8 +6,6 @@
   "titlebar": "none",
   "traffic_lights": [16, 18],
   "theme": { "light": "equinox-light", "dark": "equinox-dark" },
-  "font": "Fira Code",
-  "ui_font": "Fira Code",
   "background": "canvas",
   "padding": [6, 6],
   "gap": 8,
