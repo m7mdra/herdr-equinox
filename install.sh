@@ -17,9 +17,10 @@ fi
 mkdir -p "$home/layouts" "$home/themes" "$home/mods"
 cp "$here/layouts/equinox.json" "$here/layouts/equinox.svg" "$home/layouts/"
 cp "$here/themes/equinox-dark.json" "$here/themes/equinox-light.json" "$home/themes/"
+# Replaced whole, so files removed from the repo go too.
 for mod in equinox-bar equinox-pane; do
-  mkdir -p "$home/mods/$mod"
-  cp -R "$here/mods/$mod/." "$home/mods/$mod/"
+  rm -rf "$home/mods/$mod"
+  cp -R "$here/mods/$mod" "$home/mods/$mod"
 done
 echo "Installed Equinox into $home"
 
