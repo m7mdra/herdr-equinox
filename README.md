@@ -4,6 +4,14 @@ A [Herdr](https://herdr.dev) layout: the Terminals look, in light and dark. It f
 
 ![Equinox in dark and light](preview.png)
 
+- Follows light and dark: the system's appearance, or the one set in Settings.
+- The bar and pane headers take their colours from whichever theme you pick.
+- Pane headers show the git branch, the agent's status (working, needs you, done) and a **Bottom** button when you've scrolled back.
+- Panes without focus are slightly faded.
+- The space pill shows the space's avatar and colour from the main layout's sidebar.
+- Tabs shrink, then scroll, when there are many; the wheel steps through them.
+- Fira Code bundled, ligatures on, and Settings' font picker still works.
+
 ## Install
 
 ```sh
