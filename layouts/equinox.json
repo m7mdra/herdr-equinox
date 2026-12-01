@@ -1,0 +1,39 @@
+{
+  "id": "root",
+  "type": "column",
+  "cloned_from": { "name": "terminals", "version": "0.1.18" },
+  "preview": "layouts/equinox.svg",
+  "titlebar": "none",
+  "traffic_lights": [16, 18],
+  "theme": { "light": "equinox-light", "dark": "equinox-dark" },
+  "font": "Fira Code",
+  "ui_font": "Fira Code",
+  "background": "canvas",
+  "padding": [6, 6],
+  "gap": 8,
+  "children": [
+    {
+      "id": "tabs",
+      "type": "block",
+      "size": { "px": 38 },
+      "window_drag": true,
+      "content": { "mod": "equinox-bar" }
+    },
+    {
+      "id": "main",
+      "type": "block",
+      "content": {
+        "tab": "active",
+        "pane": {
+          "header": { "content": { "mod": "equinox-pane" }, "height": 38 },
+          "background": "surface",
+          "border": { "width": 1, "color": "border" },
+          "focus": { "width": 1, "color": "input" },
+          "radius": 12,
+          "gap": 8,
+          "lone": true
+        }
+      }
+    }
+  ]
+}
