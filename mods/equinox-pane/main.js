@@ -1,4 +1,5 @@
-// Equinox pane header; props: { pane, terminal }. Its colours come from the shown theme, light or dark.
+// Equinox pane header; props: { pane, terminal }. Shows the program, title, folder, git branch and agent status.
+// Its colours come from the shown theme, light or dark.
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
@@ -30,6 +31,11 @@ function palette(t) {
     title: t.foreground,
     idleTitle: t.muted,
     dir: t.dim,
+    chip: mix(t.surface, t.foreground, dark ? 0.07 : 0.05),
+    accent: t.accent,
+    working: t.working,
+    blocked: t.blocked,
+    done: t.done,
   };
 }
 
@@ -61,6 +67,10 @@ export default class TerminalsPane extends View {
       .child(svg(`mods/pane/${icon}.svg`).size(15));
   }
 
+  chip() {
+    return h_flex().flex_none().h(22).px(7).gap(5).items_center().rounded(6).bg(C.chip).text_size(12);
+  }
+
   render() {
     C = palette(theme());
     const p = this.me();
@@ -85,6 +95,38 @@ export default class TerminalsPane extends View {
       )
       .child(div().flex_none().max_w(320).truncate().font_semibold().text_color(p.focused ? C.title : C.idleTitle).child(title))
       .child(div().flex_1().truncate().text_color(C.dir).child(dir))
+      .when(Boolean(p.branch), (el) =>
+        el.child(
+          this.chip()
+            .max_w(180)
+            .text_color(C.dir)
+            .child(svg("mods/workspace-chrome/git-branch.svg").size(12).flex_none())
+            .child(div().truncate().child(p.branch)),
+        ),
+      )
+      .when(p.status === "working", (el) =>
+        el.child(svg("mods/workspace-chrome/spinner.svg").size(13).flex_none().text_color(C.working).spin(900)),
+      )
+      .when(p.status === "blocked", (el) =>
+        el.child(this.chip().bg(C.blocked + "26").text_size(11).font_semibold().text_color(C.blocked).child("Needs you")),
+      )
+      .when(p.status === "done", (el) => el.child(div().flex_none().size(7).rounded_full().bg(C.done)))
+      // Scrolled back into history: one click returns to the live screen.
+      .when((p.scroll?.from_bottom ?? 0) > 0 && Boolean(p.terminal), (el) =>
+        el.child(
+          this.chip()
+            .id(`th-b-${pane}`)
+            .cursor_pointer()
+            .text_color(C.accent)
+            .hover((s) => s.bg(C.hover))
+            .on_click((_e, cx) => {
+              cx.stop_propagation();
+              run("terminal.scroll", { terminal: p.terminal, to: "bottom" });
+            })
+            .child(svg("mods/workspace-chrome/chevron-down.svg").size(12))
+            .child("Bottom"),
+        ),
+      )
       .child(this.button(`th-r-${pane}`, "split-right", "pane.split", { direction: "right", pane }))
       .child(this.button(`th-d-${pane}`, "split-down", "pane.split", { direction: "down", pane }))
       .child(this.button(`th-z-${pane}`, p.zoomed ? "unzoom" : "zoom", "pane.zoom", { pane }))

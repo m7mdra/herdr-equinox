@@ -14,7 +14,7 @@ Top to bottom, inside a 6px window padding with 8px gaps:
    - A gap that fills the rest of the bar.
    - A command-palette button and a new-tab button, 17px icons.
    - On Linux and Windows only, round minimize, maximize/restore and close buttons, 24px.
-2. **Panes.** The shown tab's panes, each one a card with 12px corners, a 1px border and 8px between cards. A lone pane is still drawn as a card. Each card has a 38px header holding the program icon, the title in 14px semibold, the folder when the title doesn't already show it, and split right, split down, zoom/unzoom and close buttons.
+2. **Panes.** The shown tab's panes, each one a card with 12px corners, a 1px border and 8px between cards. A lone pane is still drawn as a card. Each card has a 38px header holding the program icon, the title in 14px semibold, the folder when the title doesn't already show it, a git branch chip (22px tall, at most 180px, with a branch icon) when the folder is in a repo, the agent's status, a **Bottom** button while the terminal is scrolled back into history, and split right, split down, zoom/unzoom and close buttons.
 
 Colours:
 
@@ -54,7 +54,8 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 
 - **Appearance:** Settings → Appearance set to System follows macOS light or dark mode; set to Light or Dark, it stays there. The theme files, the bar and the pane headers all switch together.
 - **Themes:** picking another dark or light theme for Equinox in Settings recolours the cards, terminals, bar and headers together.
-- **Agent status:** when a tab's lead pane is working, blocked or done, a dot appears on the top-right corner of its program tile, 11px, in that status's theme colour, ringed in the tray colour. No dot when idle.
+- **Agent status:** when a tab's lead pane is working, blocked or done, a dot appears on the top-right corner of its program tile, 11px, in that status's theme colour, ringed in the tray colour. No dot when idle. In the pane's own header, working is a spinner (13px, `working`, one turn per 900ms), blocked is a **Needs you** badge (`blocked` text on `blocked` at 15% opacity), and done is a 7px `done` dot.
+- **Scrolled back:** while a terminal shows history instead of its live screen, its header shows **Bottom** in the accent colour; a click returns it to the live screen. It doesn't show on a program's alternate screen.
 - **Lead pane:** a tab speaks for its focused pane, else its agent pane, else its first pane.
 - **Clicks:** the space pill opens the space picker (a 640px popup, 80% of the window's height). A tab selects it, and a right-click on it opens the tab menu. ⌘ opens the command palette, + makes a new tab in this space. A click on a pane header focuses that pane, and its buttons split, zoom or close it.
 - **Hovers:** an unselected tab gets a faint fill (`#ffffff07` dark, `#0000000a` light). Header buttons and bar icons brighten.
@@ -68,7 +69,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
   - `main`: `{ "tab": "active" }`, with `pane` set to header `{ "mod": "equinox-pane" }` at 38px, background `surface`, border 1px `border`, focus 1px `input`, radius 12, gap 8, `lone: true`.
 - `themes/equinox-dark.json` and `themes/equinox-light.json`: the terminal colours (background, foreground, selection, cursor and 16 ANSI colours) plus `colors` for every panel colour, all as `#rrggbb`.
 - `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()`, `home()` and `window()`. It calls `tab.select`, `tab.new`, `app.palette` and the `window.*` commands, and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
-- `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()`, `home()` and `theme()`, calls `pane.focus`, `pane.split`, `pane.zoom` and `pane.close`, and uses the shipped `mods/pane/*.svg` icons.
+- `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()` (title, cwd, `branch`, `status`, `scroll.from_bottom`), `home()` and `theme()`, calls `pane.focus`, `pane.split`, `pane.zoom`, `pane.close` and `terminal.scroll {terminal, to: "bottom"}`, and uses the shipped `mods/pane/*.svg` icons and `mods/workspace-chrome/` `git-branch`, `spinner` and `chevron-down` icons.
 - Both mods build their colours from `theme()` on each render, with a small `mix(a, b, k)` over `#rrggbb` values.
 - Neither mod runs programs, reaches the network or reads files.
 
@@ -78,6 +79,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - Theme files take `#rrggbb` only. Leave the alpha colours (`hover`, `selected`) out and let Herdr derive them.
 - Decide light or dark from the theme's own colours (`canvas`, `surface`), not `settings().dark`: a picked theme is what's drawn. `mix` reads only the first six hex digits, so pass it opaque colours (`canvas`, `foreground`, `surface`, `dim`), never `border` or `hover`.
 - A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Fira Code is the default through `settings.json` instead, which `install.sh` fills only where no font is set (`--no-font` skips it).
+- Herdr refreshes a header only when its terminal moves between the live screen, history and the alternate screen, not on every scrolled line, so the **Bottom** button shows no line count: it would go stale.
 - The bundled fonts load from `mods/equinox-bar/fonts/`. Moving them breaks Fira Code on machines that don't have it installed.
 - On Linux and Windows the bar draws the window buttons itself; on macOS they come from the system, at `traffic_lights`.
 
@@ -90,4 +92,6 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - Picking ink for Equinox's dark theme gives a blue-grey tray (`#191e26`) and matching tabs; picking paper for its light theme gives a `#efefee` tray.
 - Fira Code shows in Settings' font list even on a machine without it installed.
 - Picking another font or size in Settings changes it in Equinox.
-- A working agent shows a `working`-coloured dot on its tab tile; when it goes idle, the dot goes away.
+- A working agent shows a `working`-coloured dot on its tab tile and a spinner in its pane header; when it goes idle, both go away.
+- A pane in a git repo shows its branch in the header; outside one, no chip.
+- Scrolling a terminal up shows **Bottom**; clicking it returns to the live screen and the button goes.
