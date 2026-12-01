@@ -29,6 +29,7 @@
           "focus": { "width": 1, "color": "input" },
           "radius": 12,
           "gap": 8,
+          "veil": 0.3,
           "lone": true
         }
       }
