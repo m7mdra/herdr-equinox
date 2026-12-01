@@ -1,6 +1,6 @@
 # Equinox
 
-Herdr's Terminals look, in light and in dark. Tabs sit in the title bar, each pane is a rounded card with its own header, and the whole window follows the appearance: the system's, or the one set in Settings. Dark mode keeps the original Terminals colours. Light mode is a matching white-card version. Fira Code comes with it and is the default font, and Settings' font picker still works.
+Herdr's Terminals look, in light and in dark. Tabs sit in the title bar, each pane is a rounded card with its own header, and the whole window follows the appearance: the system's, or the one set in Settings. Dark mode keeps the original Terminals colours. Light mode is a matching white-card version. Fira Code comes with it and is the default font, ligatures on, and Settings' font picker still works.
 
 ![Equinox](preview.png)
 
@@ -63,7 +63,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - **Focus:** clicking a pane lifts its veil and veils the one you left. A zoomed tab, or a dialog taking the keyboard, isn't veiled, and clicks go through the veil.
 - **Wheel:** scrolling up or down over the tray shows the previous or next tab: one per wheel notch, or for a touchpad one after about 20px of swipe, then one per 60px, at most one every 100ms. A sideways swipe scrolls the tray.
 - **Dragging:** dragging the title bar moves the window and a double-click maximizes it. Panes move by the app's own grip.
-- **Fonts:** the layout sets no font or size, so Settings' terminal font, panel font and size apply here as in any layout. The installer makes Fira Code the default where `settings.json` names no font.
+- **Fonts:** the layout sets no font or size, so Settings' terminal font, panel font and size apply here as in any layout. The installer makes Fira Code the default and turns on its ligatures (`=>`, `!=`, `->` join into one glyph) where `settings.json` doesn't already say; `font_ligatures` has no switch in Settings, only in `settings.json`.
 
 ## Built from
 
@@ -81,7 +81,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - A layout's `colors` apply in both appearances, so a fixed hex value there pins the layout to one look. That is why Herdr's Terminals stays dark. Keep per-appearance colours in the theme files, and use colour names (`surface`, `border`, `input`, `canvas`) in the layout.
 - Theme files take `#rrggbb` only. Leave the alpha colours (`hover`, `selected`) out and let Herdr derive them.
 - Decide light or dark from the theme's own colours (`canvas`, `surface`), not `settings().dark`: a picked theme is what's drawn. `mix` reads only the first six hex digits, so pass it opaque colours (`canvas`, `foreground`, `surface`, `dim`), never `border` or `hover`.
-- A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Fira Code is the default through `settings.json` instead, which `install.sh` fills only where no font is set (`--no-font` skips it).
+- A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Fira Code is the default through `settings.json` instead, which `install.sh` fills only where a key is missing: `font`, `ui_font` and `font_ligatures: true` (`--no-font` skips it).
 - The avatar's colour table (`ansi6` `#22a99a`, `ansi3` `#e3814f`, `ansi4` `#5b8def`, `ansi5` `#8b7cf6`, `ansi2` `#3fae6a`, `ansi1` `#d9649a`) and its emoji rule are copied from Herdr's `spaces` mod. If Herdr changes them there, copy them again.
 - Tabs need `flex_shrink(1)` with `min_w(140)` inside the scrolling tray: without the minimum they shrink to nothing and never overflow.
 - Herdr refreshes a header only when its terminal moves between the live screen, history and the alternate screen, not on every scrolled line, so the **Bottom** button shows no line count: it would go stale.
@@ -97,6 +97,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - Picking ink for Equinox's dark theme gives a blue-grey tray (`#191e26`) and matching tabs; picking paper for its light theme gives a `#efefee` tray.
 - Fira Code shows in Settings' font list even on a machine without it installed.
 - Picking another font or size in Settings changes it in Equinox.
+- After a fresh install, `=>` and `!=` in a terminal draw as single ligature glyphs.
 - A working agent shows a `working`-coloured dot on its tab tile and a spinner in its pane header; when it goes idle, both go away.
 - With 12 tabs open the tray scrolls; selecting the last tab brings it into view, and scrolling the wheel over the tray steps through tabs.
 - The space pill's avatar has the same colour and letter as that space's row in the main layout's sidebar.
