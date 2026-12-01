@@ -3,7 +3,21 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, theme, home, openOverlay, window as win } from "herdr";
+import { spaces, panes, run, theme, home, shared, openOverlay, window as win } from "herdr";
+
+// A space's mark as the spaces sidebar draws it: its colour (shared "space.colors", default ansi6)
+// and its name's leading emoji, else its first letter.
+const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
+const EMOJI = /^(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|(?=[\u{1F000}-\u{1FFFF}])\p{Extended_Pictographic}|\p{Extended_Pictographic}(?=\uFE0F)|\p{Emoji_Modifier_Base}(?=\p{Emoji_Modifier}))\uFE0F?[\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)(?![\p{Grapheme_Extend}\p{Emoji_Modifier}\u200D])/u;
+
+function avatar(name) {
+  return EMOJI.exec(name)?.[0] ?? ([...name][0]?.toUpperCase() ?? "?");
+}
+
+function spaceColor(t, id) {
+  const c = (shared("space.colors") ?? {})[id] ?? "ansi6";
+  return c.startsWith("#") ? c : (MARK[c] ?? t[c] ?? MARK.ansi6);
+}
 
 function rgb(hex) {
   return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -171,7 +185,7 @@ export default class TerminalsBar extends View {
           .id("tm-space")
           .flex_none()
           .h(30)
-          .pl(10)
+          .pl(6)
           .pr(12)
           .gap(8)
           .items_center()
@@ -182,7 +196,19 @@ export default class TerminalsBar extends View {
           .text_color(C.dim)
           .hover((s) => s.text_color(C.text))
           .on_click(() => openOverlay({ mod: "picker", kind: "popup", at: "top", offset: 40, width: 640, height: 0.8 }))
-          .child(svg("mods/equinox-bar/stack.svg").size(15))
+          .child(
+            h_flex()
+              .size(18)
+              .flex_none()
+              .rounded(5)
+              .bg(spaceColor(t, space.id))
+              .items_center()
+              .justify_center()
+              .text_size(10.5)
+              .font_bold()
+              .text_color("#ffffff")
+              .child(avatar(space.name)),
+          )
           .child(div().max_w(160).truncate().text_color(C.text).child(space.name)),
       )
       .child(
