@@ -1,6 +1,10 @@
 #!/bin/sh
 # Copies Equinox into the Herdr app's home and shows it. Re-run after `git pull` to update.
+# Sets Fira Code as the terminal and panel font where settings.json names none; --no-font skips that.
 set -eu
+
+set_font=1
+[ "${1:-}" = "--no-font" ] && set_font=0
 
 here=$(cd "$(dirname "$0")" && pwd)
 home=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
@@ -18,6 +22,31 @@ for mod in equinox-bar equinox-pane; do
   cp -R "$here/mods/$mod/." "$home/mods/$mod/"
 done
 echo "Installed Equinox into $home"
+
+if [ "$set_font" = 1 ]; then
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$home/settings.json" <<'EOF'
+import json, os, sys
+
+path = sys.argv[1]
+settings = {}
+if os.path.exists(path):
+    with open(path) as f:
+        settings = json.load(f)
+added = [key for key in ("font", "ui_font") if key not in settings]
+for key in added:
+    settings[key] = "Fira Code"
+if added:
+    with open(path, "w") as f:
+        f.write(json.dumps(settings, indent=2) + "\n")
+    print("Set Fira Code as the default font (" + ", ".join(added) + " in settings.json)")
+else:
+    print("Kept your fonts from settings.json")
+EOF
+  else
+    echo "To use Fira Code, pick it in Settings > Look (it ships with Equinox)."
+  fi
+fi
 
 if command -v herdr-app >/dev/null 2>&1; then
   herdr-app check "$home/mods/equinox-bar"

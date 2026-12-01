@@ -1,6 +1,6 @@
 # Equinox for Herdr
 
-A [Herdr](https://herdr.dev) layout: the Terminals look, in light and dark. It follows your system's appearance, or the one set in Settings. The dark mode keeps the original Terminals colours, and Fira Code comes bundled.
+A [Herdr](https://herdr.dev) layout: the Terminals look, in light and dark. It follows your system's appearance, or the one set in Settings. The dark mode keeps the original Terminals colours. Fira Code comes bundled and is the default font, and Settings' font picker still works.
 
 ![Equinox in dark and light](preview.png)
 
@@ -11,7 +11,7 @@ git clone https://github.com/m7mdra/herdr-equinox.git
 ./herdr-equinox/install.sh
 ```
 
-The script copies the layout, its two themes and its two mods into `~/.config/herdr-app` (or `$HERDR_APP_HOME`), checks the mods and switches to Equinox. It only touches Equinox's own files.
+The script copies the layout, its two themes and its two mods into `~/.config/herdr-app` (or `$HERDR_APP_HOME`), checks the mods and switches to Equinox. If your `settings.json` names no font, it sets Fira Code there; run `./install.sh --no-font` to skip that. Apart from that, it only touches Equinox's own files.
 
 Or ask your Herdr agent: *"Add the layout from github.com/m7mdra/herdr-equinox"*.
 
