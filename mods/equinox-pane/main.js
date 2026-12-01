@@ -1,30 +1,39 @@
-// Equinox pane header; props: { pane, terminal }. Follows the light or dark appearance.
+// Equinox pane header; props: { pane, terminal }. Its colours come from the shown theme, light or dark.
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, home, settings } from "herdr";
+import { panes, props, run, home, theme } from "herdr";
 
-const DARK = {
-  icon: "#5d6168",
-  hover: "#ffffff0d",
-  hoverText: "#d6d8db",
-  tint: "#d6d8db",
-  title: "#e8e9eb",
-  idleTitle: "#a9adb3",
-  dir: "#8b8f95",
-};
+function rgb(hex) {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
 
-const LIGHT = {
-  icon: "#8e939a",
-  hover: "#0000000a",
-  hoverText: "#2b2e33",
-  tint: "#3a3d42",
-  title: "#1b1d21",
-  idleTitle: "#50555c",
-  dir: "#6f747c",
-};
+// a moved toward b by k (0..1); alpha is ignored.
+function mix(a, b, k) {
+  const x = rgb(a), y = rgb(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join("");
+}
 
-let C = DARK;
+function isDark(hex) {
+  const [r, g, b] = rgb(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+}
+
+// The header sits on the pane card (`surface`).
+function palette(t) {
+  const dark = isDark(t.surface);
+  return {
+    icon: mix(t.dim, t.surface, dark ? 0.4 : 0.28),
+    hover: (dark ? "#ffffff" : "#000000") + (dark ? "0d" : "0a"),
+    hoverText: t.foreground,
+    tint: mix(t.foreground, t.surface, 0.08),
+    title: t.foreground,
+    idleTitle: t.muted,
+    dir: t.dim,
+  };
+}
+
+let C = null;
 
 function folder(cwd) {
   if (!cwd) return "";
@@ -53,7 +62,7 @@ export default class TerminalsPane extends View {
   }
 
   render() {
-    C = settings().dark ? DARK : LIGHT;
+    C = palette(theme());
     const p = this.me();
     if (!p) return div();
     const pane = p.pane;

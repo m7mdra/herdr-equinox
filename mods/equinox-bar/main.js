@@ -1,38 +1,46 @@
 // Equinox layout's draggable top bar: space picker, tabs, and window controls.
-// Follows the light or dark appearance.
+// Its colours come from the shown theme, light or dark.
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, theme, settings, home, openOverlay, window as win } from "herdr";
+import { spaces, panes, run, theme, home, openOverlay, window as win } from "herdr";
 
-const DARK = {
-  tray: "#1d1f22",
-  // The shown tab stands out; a hovered one only hints, so the two never look alike.
-  tab: "#34373c",
-  tabEdge: "#4a4d53",
-  hover: "#ffffff07",
-  edge: "#383b40",
-  chip: "#252628",
-  tileEdge: "#ffffff14",
-  text: "#e8e9eb",
-  idleText: "#c4c6ca",
-  dim: "#8b8f95",
-};
+function rgb(hex) {
+  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
 
-const LIGHT = {
-  tray: "#e2e5e9",
-  tab: "#ffffff",
-  tabEdge: "#cfd3d9",
-  hover: "#0000000a",
-  edge: "#d9dde2",
-  chip: "#ffffff",
-  tileEdge: "#00000014",
-  text: "#1b1d21",
-  idleText: "#3f434a",
-  dim: "#62676f",
-};
+// a moved toward b by k (0..1); alpha is ignored.
+function mix(a, b, k) {
+  const x = rgb(a), y = rgb(b);
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join("");
+}
 
-let C = DARK;
+function isDark(hex) {
+  const [r, g, b] = rgb(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+}
+
+// Raised parts lean toward the text colour in dark themes and sit on the card colour in light ones.
+// The shown tab stands out; a hovered one only hints, so the two never look alike.
+function palette(t) {
+  const dark = isDark(t.canvas);
+  const lift = (k) => mix(t.canvas, t.foreground, k);
+  const ink = dark ? "#ffffff" : "#000000";
+  return {
+    tray: lift(0.05),
+    tab: dark ? lift(0.16) : t.surface,
+    tabEdge: lift(dark ? 0.26 : 0.14),
+    hover: ink + (dark ? "07" : "0a"),
+    edge: lift(dark ? 0.17 : 0.09),
+    chip: dark ? lift(0.085) : t.surface,
+    tileEdge: ink + "14",
+    text: t.foreground,
+    idleText: mix(t.foreground, t.canvas, 0.17),
+    dim: t.dim,
+  };
+}
+
+let C = null;
 
 function folder(cwd) {
   if (!cwd) return "";
@@ -112,7 +120,7 @@ function iconButton(id, icon, onClick) {
 export default class TerminalsBar extends View {
   render() {
     const t = theme();
-    C = settings().dark ? DARK : LIGHT;
+    C = palette(t);
     const space = spaces().find((p) => p.active);
     if (!space) return div();
     const all = panes();
