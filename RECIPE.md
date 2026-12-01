@@ -14,7 +14,7 @@ Top to bottom, inside a 6px window padding with 8px gaps:
    - A gap that fills the rest of the bar.
    - A command-palette button and a new-tab button, 17px icons.
    - On Linux and Windows only, round minimize, maximize/restore and close buttons, 24px.
-2. **Panes.** The shown tab's panes, each one a card with 12px corners, a 1px border and 8px between cards. A lone pane is still drawn as a card. Each card has a 38px header holding the program icon, the title in 14px semibold, the folder when the title doesn't already show it, a git branch chip (22px tall, at most 180px, with a branch icon) when the folder is in a repo, the agent's status, a **Bottom** button while the terminal is scrolled back into history, and split right, split down, zoom/unzoom and close buttons.
+2. **Panes.** The shown tab's panes, each one a card with 12px corners, a 1px border and 8px between cards. A lone pane is still drawn as a card. With several panes, all but the focused one are veiled: the terminal background colour laid over them at 30%. Each card has a 38px header holding the program icon, the title in 14px semibold, the folder when the title doesn't already show it, a git branch chip (22px tall, at most 180px, with a branch icon) when the folder is in a repo, the agent's status, a **Bottom** button while the terminal is scrolled back into history, and split right, split down, zoom/unzoom and close buttons.
 
 Colours:
 
@@ -59,6 +59,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - **Lead pane:** a tab speaks for its focused pane, else its agent pane, else its first pane.
 - **Clicks:** the space pill opens the space picker (a 640px popup, 80% of the window's height). A tab selects it, and a right-click on it opens the tab menu. ⌘ opens the command palette, + makes a new tab in this space. A click on a pane header focuses that pane, and its buttons split, zoom or close it.
 - **Hovers:** an unselected tab gets a faint fill (`#ffffff07` dark, `#0000000a` light). Header buttons and bar icons brighten.
+- **Focus:** clicking a pane lifts its veil and veils the one you left. A zoomed tab, or a dialog taking the keyboard, isn't veiled, and clicks go through the veil.
 - **Dragging:** dragging the title bar moves the window and a double-click maximizes it. Panes move by the app's own grip.
 - **Fonts:** the layout sets no font or size, so Settings' terminal font, panel font and size apply here as in any layout. The installer makes Fira Code the default where `settings.json` names no font.
 
@@ -66,7 +67,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 
 - `layouts/equinox.json`: a root `column` with no title bar (`"titlebar": "none"`), `"theme": { "light": "equinox-light", "dark": "equinox-dark" }`, no `font`, `ui_font` or `font_size`, `"background": "canvas"`, `padding [6, 6]`, `gap 8`, and the preview at `layouts/equinox.svg`. It has two blocks:
   - `tabs`: 38px, `window_drag`, content `{ "mod": "equinox-bar" }`.
-  - `main`: `{ "tab": "active" }`, with `pane` set to header `{ "mod": "equinox-pane" }` at 38px, background `surface`, border 1px `border`, focus 1px `input`, radius 12, gap 8, `lone: true`.
+  - `main`: `{ "tab": "active" }`, with `pane` set to header `{ "mod": "equinox-pane" }` at 38px, background `surface`, border 1px `border`, focus 1px `input`, radius 12, gap 8, `veil: 0.3`, `lone: true`.
 - `themes/equinox-dark.json` and `themes/equinox-light.json`: the terminal colours (background, foreground, selection, cursor and 16 ANSI colours) plus `colors` for every panel colour, all as `#rrggbb`.
 - `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()`, `home()` and `window()`. It calls `tab.select`, `tab.new`, `app.palette` and the `window.*` commands, and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
 - `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()` (title, cwd, `branch`, `status`, `scroll.from_bottom`), `home()` and `theme()`, calls `pane.focus`, `pane.split`, `pane.zoom`, `pane.close` and `terminal.scroll {terminal, to: "bottom"}`, and uses the shipped `mods/pane/*.svg` icons and `mods/workspace-chrome/` `git-branch`, `spinner` and `chevron-down` icons.
@@ -94,4 +95,5 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - Picking another font or size in Settings changes it in Equinox.
 - A working agent shows a `working`-coloured dot on its tab tile and a spinner in its pane header; when it goes idle, both go away.
 - A pane in a git repo shows its branch in the header; outside one, no chip.
+- With two panes side by side, the one without focus is visibly faded and clicking it swaps which one is faded.
 - Scrolling a terminal up shows **Bottom**; clicking it returns to the live screen and the button goes.
