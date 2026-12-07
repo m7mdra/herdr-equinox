@@ -1,6 +1,6 @@
 # Equinox
 
-Herdr's Terminals look, in light and in dark. Tabs sit in the title bar, each pane is a rounded card with its own header, and the whole window follows the appearance: the system's, or the one set in Settings. Dark mode keeps the original Terminals colours. Light mode is a matching white-card version. Fira Code comes with it and is the default font, ligatures on, and Settings' font picker still works.
+Herdr's Terminals look, in light and in dark. Tabs sit in the title bar, each pane is a rounded card with its own header, and the whole window follows the appearance: the system's, or the one set in Settings. Dark mode keeps the original Terminals colours. Light mode is a matching white-card version. Ramz Mono comes with it and is the default font, ligatures on, and Settings' font picker still works.
 
 ![Equinox](preview.png)
 
@@ -63,7 +63,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - **Focus:** clicking a pane lifts its veil and veils the one you left. A zoomed tab, or a dialog taking the keyboard, isn't veiled, and clicks go through the veil.
 - **Wheel:** scrolling up or down over the tray shows the previous or next tab: one per wheel notch, or for a touchpad one after about 20px of swipe, then one per 60px, at most one every 100ms. A sideways swipe scrolls the tray.
 - **Dragging:** dragging the title bar moves the window and a double-click maximizes it. Panes move by the app's own grip.
-- **Fonts:** the layout sets no font or size, so Settings' terminal font, panel font and size apply here as in any layout. The installer makes Fira Code the default and turns on its ligatures (`=>`, `!=`, `->` join into one glyph) where `settings.json` doesn't already say; `font_ligatures` has no switch in Settings, only in `settings.json`.
+- **Fonts:** the layout sets no font or size, so Settings' terminal font, panel font and size apply here as in any layout. The installer makes Ramz Mono the default and turns on its ligatures (`=>`, `!=`, `->` join into one glyph) where `settings.json` doesn't already say, and once moves a font still set to the formerly bundled Fira Code to Ramz Mono; `font_ligatures` has no switch in Settings, only in `settings.json`. Ramz Mono is Fira Code's Latin and ligatures with Cascadia Code's Arabic, each Arabic letter in its own column.
 
 ## Built from
 
@@ -71,7 +71,7 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
   - `tabs`: 38px, `window_drag`, content `{ "mod": "equinox-bar" }`.
   - `main`: `{ "tab": "active" }`, with `pane` set to header `{ "mod": "equinox-pane" }` at 38px, background `surface`, border 1px `border`, focus 1px `input`, radius 12, gap 8, `veil: 0.3`, `lone: true`.
 - `themes/equinox-dark.json` and `themes/equinox-light.json`: the terminal colours (background, foreground, selection, cursor and 16 ANSI colours) plus `colors` for every panel colour, all as `#rrggbb`.
-- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()`, `home()`, `window()` and `shared("space.colors")` (space id to `ansi1`..`ansi6` or `#rrggbb`). It calls `tab.select`, `tab.new`, `tab.prev`, `tab.next`, `app.palette` and the `window.*` commands, keeps the tray in a `ScrollHandle` (`overflow_x_scroll`, `track_scroll`, `scroll_to_item` when the shown tab changes or a tab before it resizes), and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Fira Code 6.2 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Fira Code is in the font list even where it isn't installed.
+- `mods/equinox-bar`: the title bar. It reads `spaces()`, `panes()`, `theme()`, `home()`, `window()` and `shared("space.colors")` (space id to `ansi1`..`ansi6` or `#rrggbb`). It calls `tab.select`, `tab.new`, `tab.prev`, `tab.next`, `app.palette` and the `window.*` commands, keeps the tray in a `ScrollHandle` (`overflow_x_scroll`, `track_scroll`, `scroll_to_item` when the shown tab changes or a tab before it resizes), and opens the shipped `picker` and `menu` mods. Its icons are SVGs in its own folder, and `fonts/` holds Ramz Mono 1.100 (Light, Regular, Medium, SemiBold, Bold) with its OFL licence. Herdr loads those files at start, so Ramz Mono is in the font list even where it isn't installed.
 - `mods/equinox-pane`: the pane header (`props().pane`). It reads `panes()` (title, cwd, `branch`, `status`, `scroll.from_bottom`), `home()` and `theme()`, calls `pane.focus`, `pane.split`, `pane.zoom`, `pane.close` and `terminal.scroll {terminal, to: "bottom"}`, and uses the shipped `mods/pane/*.svg` icons and `mods/workspace-chrome/` `git-branch`, `spinner` and `chevron-down` icons.
 - Both mods build their colours from `theme()` on each render, with a small `mix(a, b, k)` over `#rrggbb` values.
 - Neither mod runs programs, reaches the network or reads files.
@@ -81,11 +81,11 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - A layout's `colors` apply in both appearances, so a fixed hex value there pins the layout to one look. That is why Herdr's Terminals stays dark. Keep per-appearance colours in the theme files, and use colour names (`surface`, `border`, `input`, `canvas`) in the layout.
 - Theme files take `#rrggbb` only. Leave the alpha colours (`hover`, `selected`) out and let Herdr derive them.
 - Decide light or dark from the theme's own colours (`canvas`, `surface`), not `settings().dark`: a picked theme is what's drawn. `mix` reads only the first six hex digits, so pass it opaque colours (`canvas`, `foreground`, `surface`, `dim`), never `border` or `hover`.
-- A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Fira Code is the default through `settings.json` instead, which `install.sh` fills only where a key is missing: `font`, `ui_font` and `font_ligatures: true` (`--no-font` skips it).
+- A layout's `font`, `ui_font` or `font_size` beats Settings and locks its picker and stepper. Equinox leaves all three out. Ramz Mono is the default through `settings.json` instead, which `install.sh` fills only where a key is missing: `font`, `ui_font` and `font_ligatures: true`. On the install that removes the formerly bundled Fira Code from `mods/equinox-bar/fonts/`, a `font` or `ui_font` set to Fira Code becomes Ramz Mono; later installs leave a Fira Code picked in Settings alone (`--no-font` skips both).
 - The avatar's colour table (`ansi6` `#22a99a`, `ansi3` `#e3814f`, `ansi4` `#5b8def`, `ansi5` `#8b7cf6`, `ansi2` `#3fae6a`, `ansi1` `#d9649a`) and its emoji rule are copied from Herdr's `spaces` mod. If Herdr changes them there, copy them again.
 - Tabs need `flex_shrink(1)` with `min_w(140)` inside the scrolling tray: without the minimum they shrink to nothing and never overflow.
 - Herdr refreshes a header only when its terminal moves between the live screen, history and the alternate screen, not on every scrolled line, so the **Bottom** button shows no line count: it would go stale.
-- The bundled fonts load from `mods/equinox-bar/fonts/`. Moving them breaks Fira Code on machines that don't have it installed.
+- The bundled fonts load from `mods/equinox-bar/fonts/`. Moving them breaks Ramz Mono on machines that don't have it installed.
 - On Linux and Windows the bar draws the window buttons itself; on macOS they come from the system, at `traffic_lights`.
 
 ## Done when
@@ -95,7 +95,8 @@ A theme counts as dark when its `canvas` luminance is under half. In the pane he
 - With Appearance set to Light, the window background is `#eceef1`, cards and terminals are white, and the shown tab is a white pill in a `#e2e5e9` tray.
 - Switching System, Light and Dark in Settings recolours the bar, the headers and the terminals together, with no restart.
 - Picking ink for Equinox's dark theme gives a blue-grey tray (`#191e26`) and matching tabs; picking paper for its light theme gives a `#efefee` tray.
-- Fira Code shows in Settings' font list even on a machine without it installed.
+- Ramz Mono shows in Settings' font list even on a machine without it installed.
+- Arabic typed or printed in a terminal draws in Ramz Mono, one letter per column.
 - Picking another font or size in Settings changes it in Equinox.
 - After a fresh install, `=>` and `!=` in a terminal draw as single ligature glyphs.
 - A working agent shows a `working`-coloured dot on its tab tile and a spinner in its pane header; when it goes idle, both go away.

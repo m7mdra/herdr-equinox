@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copies Equinox into the Herdr app's home and shows it. Re-run after `git pull` to update.
-# Where settings.json doesn't say, sets Fira Code as the terminal and panel font and turns its
-# ligatures on; --no-font skips that.
+# Where settings.json doesn't say, or names the Fira Code an earlier Equinox bundled, sets Ramz Mono
+# as the terminal and panel font and turns its ligatures on; --no-font skips that.
 set -eu
 
 set_font=1
@@ -18,6 +18,9 @@ fi
 mkdir -p "$home/layouts" "$home/themes" "$home/mods"
 cp "$here/layouts/equinox.json" "$here/layouts/equinox.svg" "$home/layouts/"
 cp "$here/themes/equinox-dark.json" "$here/themes/equinox-light.json" "$home/themes/"
+# Only the install that removes the bundled Fira Code moves settings off it.
+drops_fira=0
+[ -f "$home/mods/equinox-bar/fonts/FiraCode-Regular.ttf" ] && drops_fira=1
 # Replaced whole, so files removed from the repo go too.
 for mod in equinox-bar equinox-pane; do
   rm -rf "$home/mods/$mod"
@@ -27,27 +30,32 @@ echo "Installed Equinox into $home"
 
 if [ "$set_font" = 1 ]; then
   if command -v python3 >/dev/null 2>&1; then
-    python3 - "$home/settings.json" <<'EOF'
+    python3 - "$home/settings.json" "$drops_fira" <<'EOF'
 import json, os, sys
 
-path = sys.argv[1]
+path, drops_fira = sys.argv[1], sys.argv[2] == "1"
 settings = {}
 if os.path.exists(path):
     with open(path) as f:
         settings = json.load(f)
-defaults = {"font": "Fira Code", "ui_font": "Fira Code", "font_ligatures": True}
+defaults = {"font": "Ramz Mono", "ui_font": "Ramz Mono", "font_ligatures": True}
+# Ramz Mono draws the same Latin and ligatures as Fira Code.
+moved = [key for key in ("font", "ui_font") if drops_fira and settings.get(key) == "Fira Code"]
 added = [key for key in defaults if key not in settings]
-for key in added:
+for key in moved + added:
     settings[key] = defaults[key]
-if added:
+if moved or added:
     with open(path, "w") as f:
         f.write(json.dumps(settings, indent=2) + "\n")
+if moved:
+    print("Switched Fira Code to Ramz Mono in settings.json: " + ", ".join(moved))
+if added:
     print("Set Equinox's font defaults in settings.json: " + ", ".join(added))
-else:
+if not (moved or added):
     print("Kept your font settings from settings.json")
 EOF
   else
-    echo "To use Fira Code, pick it in Settings > Look (it ships with Equinox)."
+    echo "To use Ramz Mono, pick it in Settings > Look (it ships with Equinox)."
   fi
 fi
 
