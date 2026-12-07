@@ -1,7 +1,8 @@
 #!/bin/sh
 # Copies Equinox into the Herdr app's home and shows it. Re-run after `git pull` to update.
 # Where settings.json doesn't say, or names the Fira Code an earlier Equinox bundled, sets Ramz Mono
-# as the terminal and panel font and turns its ligatures on; --no-font skips that.
+# as the terminal and panel font. Where it doesn't say, turns on ligatures and Herdr's
+# right-to-left text. --no-font skips all of that.
 set -eu
 
 set_font=1
@@ -38,7 +39,7 @@ settings = {}
 if os.path.exists(path):
     with open(path) as f:
         settings = json.load(f)
-defaults = {"font": "Ramz Mono", "ui_font": "Ramz Mono", "font_ligatures": True}
+defaults = {"font": "Ramz Mono", "ui_font": "Ramz Mono", "font_ligatures": True, "terminal_rtl": True}
 # Ramz Mono draws the same Latin and ligatures as Fira Code.
 moved = [key for key in ("font", "ui_font") if drops_fira and settings.get(key) == "Fira Code"]
 added = [key for key in defaults if key not in settings]
@@ -50,12 +51,15 @@ if moved or added:
 if moved:
     print("Switched Fira Code to Ramz Mono in settings.json: " + ", ".join(moved))
 if added:
-    print("Set Equinox's font defaults in settings.json: " + ", ".join(added))
+    print("Set Equinox's defaults in settings.json: " + ", ".join(added))
+if "terminal_rtl" in added:
+    print('If a program shows Arabic reversed, set "terminal_rtl": false in settings.json.')
 if not (moved or added):
-    print("Kept your font settings from settings.json")
+    print("Kept your settings.json as it was")
 EOF
   else
     echo "To use Ramz Mono, pick it in Settings > Look (it ships with Equinox)."
+    echo "For Arabic in terminals, set \"terminal_rtl\": true in settings.json."
   fi
 fi
 
